@@ -131,6 +131,7 @@
       { id: '09', title: '09 小程序与工作台' },
       { id: '10', title: '10 工作台详解' },
       { id: '11', title: '11 实战与 FAQ' },
+      { id: '12', title: '12 实战：资讯AI' },
     ]
 
     const params = new URLSearchParams(location.search)
@@ -802,11 +803,75 @@ POST /open-apis/calendar/v4/calendars/{calendar_id}/events
       })
     }
 
+    /* ============ 12 实战：资讯AI ============ */
+    function render12(el) {
+      el.innerHTML = `
+        <h2>资讯AI：身份 + 群消息 落地步骤</h2>
+        <p class="lead">两条独立链路：身份走「网页应用免登」，消息走「机器人 + 事件订阅 + 历史补齐」。点步骤看要做什么。</p>
+        <h4>端到端开发步骤（点节点看细节）</h4>
+        <div class="flow-line">
+          <span class="node-box c3" id="s12-1">① 建应用<br>开能力</span>
+          <span class="connector">→</span>
+          <span class="node-box c2" id="s12-2">② 配权限<br>+安全设置</span>
+          <span class="connector">→</span>
+          <span class="node-box c1" id="s12-3">③ 免登<br>拿身份</span>
+          <span class="connector">→</span>
+          <span class="node-box" id="s12-4">④ 机器人<br>进群</span>
+          <span class="connector">→</span>
+          <span class="node-box c2" id="s12-5">⑤ 事件 +<br>历史消息</span>
+          <span class="connector">→</span>
+          <span class="node-box c3" id="s12-6">⑥ AI 摘要<br>+上架</span>
+        </div>
+        <div class="detail" id="p12D" style="min-height:3.4em">点击节点看这一步要做什么。</div>
+        <h4>群消息权限模拟器：你到底能收到哪些消息？</h4>
+        <div class="grid2">
+          <div class="card">
+            <h3>已申请权限</h3>
+            <div class="slider-row"><span class="name">im:message.group_msg</span><input type="checkbox" id="p12-gm"></div>
+            <div class="slider-row"><span class="name">im:message.group_at_msg</span><input type="checkbox" id="p12-at" checked></div>
+          </div>
+          <div class="card">
+            <h3>实际能收到</h3>
+            <div class="verdict warn" id="p12-ver">调整左侧开关查看结果。</div>
+          </div>
+        </div>
+        <h4>验收清单</h4>
+        <div class="code">□ 工作台打开 H5 → 无感登录，显示当前用户
+□ users 表有记录，open_id / user_id 正确
+□ 群内普通消息（不 @ 机器人）能入库
+□ 重复推送只存 1 条（按 message_id 去重）
+□ 历史消息能补齐接入前的消息
+□ 资讯列表只展示「我所在群」的内容
+□ 手机端 + 电脑端工作台都能打开</div>
+      `
+      const steps = [
+        ['s12-1', '开发者后台创建自建应用，开启【机器人】+【网页应用】两个能力，拿到 App ID / App Secret。'],
+        ['s12-2', '权限：contact:user.base:readonly（身份）、im:message 或 im:message:readonly、im:chat:readonly；关键是要申请 im:message.group_msg（敏感权限，需管理员审批）。安全设置里配置重定向 URL 和 JSAPI 安全域名。'],
+        ['s12-3', '前端 window.tt.requestAccess（旧客户端回退 requestAuthCode）拿 code → 后端用 app_access_token 调 /authen/v1/access_token 换 user_access_token → 调 /authen/v1/user_info 拿 open_id / user_id / 姓名 → 建自己的 session。'],
+        ['s12-4', '把机器人拉进要采集的群（群设置加机器人，或调拉群成员接口）。机器人不在群里，既收不到事件也查不了历史消息。'],
+        ['s12-5', '实时：订阅 im.message.receive_v1，用 WSS 长连接接收；存量：GET /im/v1/messages?container_id_type=chat&container_id=oc_xxx 分页补齐（page_size≤50）。用 message_id 唯一索引去重，别用 event_id。'],
+        ['s12-6', '消息清洗归一化（解析 text/post/image、替换 @）→ 队列异步调 LLM 摘要分类 → 写 news_items → 资讯流按「用户所在群」过滤展示。最后配主页 URL、终端可见性、可用范围、工作台分组上架。'],
+      ]
+      const d12 = el.querySelector('#p12D')
+      steps.forEach(([id, txt]) => {
+        const n = el.querySelector('#' + id)
+        n.onclick = () => { d12.innerHTML = `<b>${n.textContent.replace(/\s+/g, ' ')}</b>：${txt}` }
+      })
+      const gm = el.querySelector('#p12-gm'), at = el.querySelector('#p12-at'), ver = el.querySelector('#p12-ver')
+      function calc() {
+        const hasAll = gm.checked, hasAt = at.checked
+        if (hasAll) { ver.className = 'verdict ok'; ver.innerHTML = '✅ 可收到机器人所在群的全部用户消息（含未 @ 的消息），满足资讯聚合。' }
+        else if (hasAt) { ver.className = 'verdict warn'; ver.innerHTML = '⚠️ 只能收到群里 @ 机器人的消息。做资讯聚合会严重漏数据，需申请 im:message.group_msg。' }
+        else { ver.className = 'verdict bad'; ver.innerHTML = '❌ 群消息基本收不到（仅能收单聊）。至少申请 im:message.group_at_msg。' }
+      }
+      gm.onchange = calc; at.onchange = calc; calc()
+    }
+
     /* ============ 渲染注册表 ============ */
     const renders = {
       '01': render01, '02': render02, '03': render03, '04': render04,
       '05': render05, '06': render06, '07': render07, '08': render08,
-      '09': render09, '10': render10, '11': render11,
+      '09': render09, '10': render10, '11': render11, '12': render12,
     }
 
     // 初始化

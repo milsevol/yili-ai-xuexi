@@ -4,7 +4,7 @@ export default {
   "agent-platform": 5,
   "clickhouse": 10,
   "dolphin-scheduler": 10,
-  "feishu": 11,
+  "feishu": 12,
   "flink": 10,
   "hadoop": 10,
   "hbase": 10,

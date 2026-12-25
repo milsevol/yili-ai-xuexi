@@ -399,6 +399,7 @@ export default defineConfig({
             { text: '09 小程序与工作台', link: '/feishu/notes/09-小程序与工作台' },
             { text: '10 工作台详解', link: '/feishu/notes/10-工作台详解' },
             { text: '11 实战与 FAQ', link: '/feishu/notes/11-实战与FAQ' },
+            { text: '12 实战：资讯AI', link: '/feishu/notes/12-实战-资讯AI' },
           ],
         },
       ],

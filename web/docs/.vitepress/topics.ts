@@ -208,7 +208,7 @@ export const topics: Topic[] = [
     title: '飞书应用开发',
     category: '企业应用',
     description:
-      '飞书开放能力全景：App ID/App Secret 凭证、tenant/app/user 三种 Token 与 OAuth、消息与交互式卡片、自定义机器人 Webhook、多维表格 Bitable 当数据库、云文档 Block 模型与云空间 Drive、通讯录与扫码登录、日历会议审批、飞书小程序、工作台上架与运营。11 章笔记 + 浏览器可视化交互演示。',
+      '飞书开放能力全景：App ID/App Secret 凭证、tenant/app/user 三种 Token 与 OAuth、消息与交互式卡片、自定义机器人 Webhook、多维表格 Bitable 当数据库、云文档 Block 模型与云空间 Drive、通讯录与扫码登录、日历会议审批、飞书小程序、工作台上架与运营、资讯AI 实战（免登身份 + 群消息采集）。12 章笔记 + 浏览器可视化交互演示。',
     link: '/feishu/',
     status: 'ready',
   },
